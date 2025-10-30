@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEKAR 2. EL İHALE • Yeşil Tema (Açık)</title>
+  <style>
+
+  .home-btn{
+    display:inline-block; text-decoration:none; font-weight:600;
+    padding:10px 14px; border-radius:10px; border:1px solid var(--border, #dce5dc);
+    background:#fff; color:var(--green-700, #0b7a3a); box-shadow:0 1px 2px rgba(0,0,0,.04);
+    transition:transform .05s ease;
+    position:relative; top:0; left:0;
+  }
+  .home-btn:hover{ transform:translateY(-1px); }
+
+    :root{
+      --bg:#f4f7f4; --panel:#ffffff; --text:#0f172a; --muted:#475569; --border:#d5e7db;
+      --accent:#0ea35a; --accent-3:#14532d; --thead:#1a6b3a; --thead-border:#165a31;
+      --hover:#ecf8f0;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Segoe UI,Roboto,ui-sans-serif,system-ui,-apple-system,Arial;background:var(--bg);color:var(--text)}
+    /* Üst çubuk rengi #0B7A3A, sağ üste "Ana Sayfa" eklendi */
+    .nav{position:sticky;top:0;z-index:10;background:#0B7A3A;border-bottom:1px solid #086331;color:#e9fff3}
+    .nav .inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+    .btn-nav{appearance:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#eafff2;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:800;text-decoration:none;display:inline-block}
+    .btn-nav.active{background:rgba(255,255,255,.28)}
+    .container{max-width:1400px;margin:18px auto;padding:0 10px}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 18px rgba(2,28,9,.06);margin-top:12px}
+    .card .hd{padding:12px 14px;border-bottom:1px solid var(--border);background:#f7fbf8}
+    .card .bd{padding:14px}
+    .row{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+    .col-3{grid-column:span 3}.col-6{grid-column:span 6}.col-12{grid-column:span 12}
+    @media(max-width:900px){.col-3,.col-6{grid-column:span 12}}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #cfe6d6;background:#fff;outline:none}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+    .btn{appearance:none;border:1px solid #cfe6d6;background:#f6fffa;color:#0f2e1e;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:800}
+    .btn.primary{background:linear-gradient(180deg,#19a566,#128a53);color:#fff;border-color:#178447}
+    .btn.warn{background:#fff7e6;border-color:#f2d28c;color:#734d00}
+    .btn.delete{background:#fff1f1;border-color:#f6b3b3;color:#8b1c1c}
+    .btn.edit{background:#fff8ec;border-color:#f7c57a;color:#7a5200}
+    .btn.tiny{padding:4px 8px;font-size:12px;border-radius:999px}
+    table{width:100%;border-collapse:collapse;background:#fff}
+    thead th{background:linear-gradient(180deg,var(--thead),#176236);color:#fff;border-bottom:2px solid var(--thead-border);padding:9px 8px;position:sticky;top:52px;z-index:5;text-align:center}
+    td{border-bottom:1px solid var(--border);padding:9px 8px}
+    tr:hover td{background:var(--hover)}
+    .right{text-align:right}
+    .hidden{display:none}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #cfe6d6;background:#eefaf2;color:#14532d}
+    .toolbar input{border-radius:8px;border:1px solid #cfe6d6;padding:10px 12px;background:#fff;width:100%}
+    .bid-cell{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+    .bid-amount{margin-right:auto;font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+    .bid-amount .firm{font-weight:600;color:#0f2e1e;font-size:12px}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+    .modal.hidden{display:none}
+    .modal-card{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.25);width:min(520px,92vw);padding:14px}
+    .filters th{background:#e9f7ef;color:#0b3d28;border-bottom:1px solid var(--border);position:static}
+    .filters input{width:100%;padding:6px 8px;border:1px solid #cfe6d6;border-radius:6px}
+
+    /* Sticky başlık offset düzeltme – tüm tablolarda 1. satır görünür kalsın */
+    #tbl thead th, #tblSold thead th, #tblFirm thead th { top: 0; }
+    /* TL işaretini gizle */
+    .try{display:none}
+  </style>
+</head>
+<body>
+
+  <a class="home-btn" href="{{ url_for('index') }}">← Ana Sayfa</a>
+
+
+  <nav class="nav">
+    <div class="inner">
+      <div class="brand"><span class="logo">🚗</span><strong>SEKAR 2. EL İHALE</strong></div>
+      <div class="spacer" style="flex:1"></div>
+      <!-- Yeni: Sağ üstte Ana Sayfa -->
+      <a class="btn-nav" href="http://127.0.0.1:5000/">Ana Sayfa</a>
+      <button class="btn-nav" id="btnNavIhale">İhale</button>
+      <button class="btn-nav" id="btnNavDashboard">Dashboard</button>
+      <button class="btn-nav" id="btnNavKatilimcilar">İhaleye Katılanlar</button>
+      <button class="btn-nav" id="btnNavSatilan">Satılmış Araçlar</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section id="sec-ihale" class="card hidden" aria-labelledby="formTitle">
+      <div class="hd"><h2 id="formTitle">Araç Bilgisi</h2></div>
+      <div class="bd">
+        <form id="frm" autocomplete="off">
+          <div class="row">
+            <div class="col-3"><label for="plaka">Plaka</label><input id="plaka" type="text" placeholder="34DJT644" required /></div>
+            <div class="col-6"><label for="aracTipi">Araç Tipi</label><input id="aracTipi" type="text" placeholder="AUDI A3 35 TURBO FSI..." /></div>
+            <div class="col-3"><label for="modelYili">Model Yılı</label><input id="modelYili" type="number" min="1980" max="2100" placeholder="2020" /></div>
+            <div class="col-3"><label for="sonKm">Son Km</label><input id="sonKm" type="number" min="0" step="1" placeholder="95672" /></div>
+            <div class="col-3"><label for="tramer">Tramer</label><input id="tramer" type="text" placeholder="- veya 9.711,00" /></div>
+            <div class="col-3"><label for="vites">Vites</label>
+              <select id="vites"><option>Otomatik</option><option>Manuel</option><option>Yarı Otomatik</option></select>
+            </div>
+            <div class="col-3"><label for="yakit">Yakıt</label>
+              <select id="yakit"><option>Benzin</option><option>Dizel</option><option>Hibrit</option><option>Elektrik</option><option>LPG</option></select>
+            </div>
+            <div class="col-3"><label for="sekarFiyat">SEKAR (₺)</label><input id="sekarFiyat" type="number" min="0" step="0.01"></div>
+            <div class="col-3"><label for="acilFiyat">Acil (₺)</label><input id="acilFiyat" type="number" min="0" step="0.01"></div>
+            <div class="col-3"><label for="adilFiyat">Adil (₺)</label><input id="adilFiyat" type="number" min="0" step="0.01"></div>
+            <div class="col-12" style="display:flex;gap:8px"><button type="button" id="btnAdd" class="btn primary">Kaydet</button><button type="reset" id="btnClear" class="btn">Temizle</button></div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="sec-katilimcilar" class="card hidden" aria-labelledby="firmTitle">
+      <div class="hd"><h2 id="firmTitle">İhaleye Katılan Firmalar</h2></div>
+      <div class="bd">
+        <form id="frmFirm" autocomplete="off" style="margin-bottom:12px">
+          <div class="row">
+            <div class="col-9"><label for="firmaAd">Firma Adı</label><input id="firmaAd" type="text" placeholder="Örn: SEKAR OTOMOTİV" required /></div>
+            <div class="col-3" style="display:flex;align-items:flex-end;gap:8px"><button type="button" id="btnFirmAdd" class="btn primary">Ekle</button><button type="reset" class="btn">Temizle</button></div>
+          </div>
+        </form>
+        <div class="toolbar" style="margin-bottom:10px"><input id="qFirm" type="text" placeholder="Firma ara..." /></div>
+        <div style="overflow:auto">
+          <table id="tblFirm">
+            <thead>
+              <tr><th>#</th><th>Firma</th><th>Aktif</th><th>İşlem</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-satilan" class="card hidden" aria-labelledby="soldTitle">
+      <div class="hd"><h2 id="soldTitle">Satılmış Araçlar</h2></div>
+      <div class="bd">
+        <div style="overflow:auto">
+          <table id="tblSold">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tarih</th>
+                <th>Plaka</th>
+                <th>Model</th>
+                <th>Model Yılı</th>
+                <th>Son Km</th>
+                <th>Vites</th>
+                <th>Yakıt</th>
+                <th>Tramer</th>
+                <th class="right">BTB SEKAR</th>
+                <th class="right">BTB ACİL</th>
+                <th class="right">BTB ADİL</th>
+                <th>Alıcı</th>
+                <th class="right">Satış Bedeli</th>
+                <th>Satış Türü</th>
+                <th>Satış Tarihi</th>
+                <th>Teklif</th>
+                <th>İşlem</th>
+              </tr>
+              <tr class="filters">
+                <th></th>
+                <th><input id="f-tarih" class="sold-filter" placeholder="Tarih"></th>
+                <th><input id="f-plaka" class="sold-filter" placeholder="Plaka"></th>
+                <th><input id="f-model" class="sold-filter" placeholder="Model"></th>
+                <th><input id="f-modelYili" class="sold-filter" placeholder="Model Yılı"></th>
+                <th><input id="f-sonKm" class="sold-filter" placeholder="Son Km"></th>
+                <th><input id="f-vites" class="sold-filter" placeholder="Vites"></th>
+                <th><input id="f-yakit" class="sold-filter" placeholder="Yakıt"></th>
+                <th><input id="f-tramer" class="sold-filter" placeholder="Tramer"></th>
+                <th><input id="f-sekar" class="sold-filter" placeholder="SEKAR"></th>
+                <th><input id="f-acil" class="sold-filter" placeholder="ACİL"></th>
+                <th><input id="f-adil" class="sold-filter" placeholder="ADİL"></th>
+                <th><input id="f-buyer" class="sold-filter" placeholder="Alıcı"></th>
+                <th><input id="f-soldPrice" class="sold-filter" placeholder="Satış Bedeli"></th>
+                <th><input id="f-reason" class="sold-filter" placeholder="Tür"></th>
+                <th><input id="f-soldDate" class="sold-filter" placeholder="Satış Tarihi"></th>
+                <th></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-dashboard" class="card" aria-labelledby="listTitle">
+      <div class="hd"><h2 id="listTitle">Kayıtlar</h2></div>
+      <div class="bd">
+        <div class="toolbar" style="margin-bottom:10px"><input id="q" type="text" placeholder="Plaka / Araç tipi ara..." /></div>
+        <div style="overflow:auto">
+          <table id="tbl">
+            <thead>
+              <tr>
+                <th>Onay</th><th>#</th><th>Tarih</th><th>Plaka</th><th>Model</th><th>Model Yılı</th><th>Son Km</th><th>Vites</th><th>Yakıt</th><th>Tramer</th>
+                <th class="right">BTB SEKAR</th><th class="right">BTB ACİL</th><th class="right">BTB ADİL</th><th>Teklif</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div id="bidModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bidTitle">
+      <div class="modal-card">
+        <h3 id="bidTitle">Teklif Ekle</h3>
+        <div style="display:grid;gap:10px;margin:8px 0">
+          <div><label for="bidFirm">Firma</label><select id="bidFirm"></select></div>
+          <div><label for="bidAmount">Tutar (₺)</label><input id="bidAmount" type="number" min="0" step="0.01" placeholder="0" /></div>
+        </div>
+        <div style="display:flex;gap:8px"><button id="bidSave" class="btn primary">Kaydet</button><button id="bidCancel" class="btn">Kapat</button></div>
+      </div>
+    </div>
+
+    <!-- Basit testler (gizli) -->
+    <section class="hidden" aria-label="testler">
+      <div id="testOutput"></div>
+    </section>
+  </div>
+
+  <script>
+    const LS_KEY = 'sekar_2el_ihale_v1';
+    const $ = s => document.querySelector(s);
+    const read = () => { try { return JSON.parse(localStorage.getItem(LS_KEY))||[] } catch { return [] } };
+    const write = (arr) => localStorage.setItem(LS_KEY, JSON.stringify(arr));
+
+    function parseNum(v){ const n = Number(v); return isFinite(n) ? n : null; }
+    function tl(x){ return (x||x===0) ? x.toLocaleString('tr-TR',{maximumFractionDigits:2})+' <span class="try">₺</span>' : ''; }
+
+    function getForm(){
+      const up = s => (s??'').toString().trim().toLocaleUpperCase('tr-TR');
+      return {
+        plaka: up($('#plaka').value), aracTipi: up($('#aracTipi').value), modelYili:+($('#modelYili').value||0)||null,
+        sonKm:+($('#sonKm').value||0)||null, tramer: up($('#tramer').value)||'-', vites:up($('#vites').value), yakit:up($('#yakit').value),
+        sekarFiyat:parseNum($('#sekarFiyat').value), acilFiyat:parseNum($('#acilFiyat').value), adilFiyat:parseNum($('#adilFiyat').value),
+        satisOnay:false, yonetimOnay:false, tarih:new Date().toLocaleDateString('tr-TR'), id:crypto.randomUUID(), ts:Date.now()
+      }
+    }
+
+    function render(){
+      const tbody = document.querySelector('#tbl tbody');
+      const q = ($('#q').value||'').toLowerCase();
+      const data = read().filter(x=> (`${x.plaka} ${x.aracTipi}`).toLowerCase().includes(q));
+      const isOpen = id => (window._expandedBids && window._expandedBids.has(id));
+      tbody.innerHTML = data.map((x,i)=>{
+        const topBid = (Array.isArray(x.bids)&&x.bids.length) ? x.bids.slice().sort((a,b)=>Number(b.amount||0)-Number(a.amount||0))[0] : null;
+        const details = (Array.isArray(x.bids)&&x.bids.length)
+          ? '<div class="hint">Teklifler ('+x.bids.length+')</div><ul style="margin:6px 0 0 0;padding-left:16px">'+
+              x.bids.slice().sort((a,b)=>Number(b.amount||0)-Number(a.amount||0)).map(b=>
+                '<li style="display:flex;align-items:center;gap:6px"><strong>'+ (b.firmName||'Firma') +'</strong><span style="margin-left:auto">'+ (Number(b.amount||0)).toLocaleString('tr-TR') +' <span class="try">₺</span></span>'+
+                '<span class="btns" style="margin-left:8px">\
+                <button class="btn tiny edit" data-bidfact="edit" data-id="'+x.id+'" data-ts="'+b.ts+'">Düzelt</button>\
+                <button class="btn tiny delete" data-bidfact="del" data-id="'+x.id+'" data-ts="'+b.ts+'">Sil</button></span></li>'
+              ).join('') + '</ul>'
+          : '<span class="hint">Henüz teklif yok.</span>';
+        return '\
+        <tr data-id="'+x.id+'">\
+          <td>' + (!x.satisOnay ? '<button class="btn tiny primary" data-act="sell" data-reason="satis" data-id="'+x.id+'">Satış Onayı</button>' : (!x.yonetimOnay ? '<button class="btn tiny warn" data-act="sell" data-reason="yonetim" data-id="'+x.id+'">Yönetim Onayı</button>' : '<span class="pill">Onaylandı</span>')) + '</td>\
+          <td>'+ (i+1) +'</td>\
+          <td>'+ (x.tarih||'') +'</td>\
+          <td><strong>'+ x.plaka +'</strong></td>\
+          <td>'+ (x.aracTipi||'') +'</td>\
+          <td>'+ (x.modelYili??'') +'</td>\
+          <td>'+ (x.sonKm!=null? x.sonKm.toLocaleString('tr-TR'):'') +'</td>\
+          <td>'+ (x.vites||'') +'</td>\
+          <td>'+ (x.yakit||'') +'</td>\
+          <td>'+ (x.tramer||'') +'</td>\
+          <td class="right">'+ tl(x.sekarFiyat) +'</td>\
+          <td class="right">'+ tl(x.acilFiyat) +'</td>\
+          <td class="right">'+ tl(x.adilFiyat) +'</td>\
+          <td><div class="bid-cell">\
+            <span class="bid-amount" data-id="'+x.id+'">'+ (topBid? (Number(topBid.amount)||0).toLocaleString('tr-TR')+' <span class=\"try\">₺</span> '+(topBid.firmName||'') : '—') +'</span>\
+            <button class="btn edit" data-act="bid" data-id="'+x.id+'">Teklif Ekle</button>\
+            <button class="btn delete tiny" data-act="delcar" data-id="'+x.id+'">Sil</button>\
+          </div></td>\
+        </tr>\
+        <tr class="'+(isOpen(x.id)?'':'hidden')+'" data-for="'+x.id+'"><td colspan="14">'+details+'</td></tr>';
+      }).join('');
+      tweakBidAmountLayout();
+    }
+
+    function tweakBidAmountLayout(){
+      document.querySelectorAll('.bid-amount').forEach(el=>{
+        const html = el.innerHTML;
+        if(html.includes('<span class="firm">')) return;
+        const m = html.match(/^(.*?<span class=\"try\">₺<\/span>)(.*)$/);
+        if(m){
+          const amountHtml = m[1];
+          const firmText = (m[2]||'').trim();
+          if(firmText){
+            el.innerHTML = '<span class="amt">'+amountHtml+'</span><span class="firm">'+firmText+'</span>';
+          }
+        }
+      });
+    }
+
+    function add(){ const d=getForm(); if(!d.plaka){alert('Plaka zorunludur.');return;} const arr=read(); arr.unshift(d); write(arr); render(); }
+
+    function onTableClick(e){
+      const amt=e.target.closest('.bid-amount');
+      if(amt){const id=amt.dataset.id; window._expandedBids=window._expandedBids||new Set(); if(window._expandedBids.has(id)) window._expandedBids.delete(id); else window._expandedBids.add(id); render(); return;}
+      const bidBtn=e.target.closest('button[data-bidfact]');
+      if(bidBtn){ const fact=bidBtn.dataset.bidfact, id=bidBtn.dataset.id, ts=Number(bidBtn.dataset.ts); const arr=read(); const idx=arr.findIndex(x=>x.id===id); if(idx<0) return; const bids=Array.isArray(arr[idx].bids)?arr[idx].bids:[]; const bi=bids.findIndex(b=>Number(b.ts)===ts); if(bi<0) return; if(fact==='del'){ if(confirm('Bu teklifi silmek istiyor musunuz?')){ bids.splice(bi,1); write(arr); render(); } return;} if(fact==='edit'){ const cur=bids[bi].amount; const v=prompt('Yeni tutar (₺)', String(cur)); if(v===null) return; const n=Number(String(v).replace(',','.')); if(!isFinite(n)||n<0){alert('Geçerli bir tutar girin.');return;} bids[bi].amount=n; write(arr); render(); return;} }
+      const btn=e.target.closest('button[data-act]'); if(!btn) return; const act=btn.dataset.act; const id=btn.dataset.id; const arr=read(); const idx=arr.findIndex(x=>x.id===id); if(idx<0) return;
+      if(act==='bid'){ openBid(arr[idx].id); return; }
+      if(act==='delcar'){ if(confirm('Kayıt silinsin mi?')){ arr.splice(idx,1); write(arr); render(); } return; }
+      if(act==='sell'){
+        const reason=btn.dataset.reason||'satis';
+        if(reason==='satis'){ arr[idx].satisOnay=true; write(arr); render(); return; }
+        if(reason==='yonetim'){
+          if(!arr[idx].satisOnay){ alert('Önce Satış Onayı verin.'); return; }
+          arr[idx].yonetimOnay=true; const item=arr.splice(idx,1)[0]; write(arr);
+          let top=null; if(Array.isArray(item.bids)&&item.bids.length){ top=item.bids.slice().sort((a,b)=>Number(b.amount||0)-Number(a.amount||0))[0]; }
+          const soldPrice= top ? Number(top.amount)||null : (item.sekarFiyat||null);
+          const soldBuyer= top ? (top.firmName||'') : '';
+          const sold=readSold(); sold.unshift({...item, sold:true, soldReason:'yonetim', soldPrice, soldBuyer, soldTs:Date.now()}); writeSold(sold);
+          render(); renderSold(); showSection('satilan'); return;
+        }
+      }
+    }
+
+    // Teklif modalı
+    let CURRENT_BID_ID=null;
+    function openBid(id){
+      CURRENT_BID_ID = id;
+      const sel = document.getElementById('bidFirm');
+      const firms = readFirms().sort((a,b)=> (b.aktif?-1:0)-(a.aktif?-1:0) || a.ad.localeCompare(b.ad,'tr'));
+      const actives = firms.filter(f=>f.aktif);
+      if(actives.length===0){
+        sel.innerHTML = '<option value="__GENEL__">GENEL</option>';
+      } else {
+        sel.innerHTML = actives.map(f=>`<option value="${f.id}">${f.ad}</option>`).join('');
+      }
+      document.getElementById('bidAmount').value = '';
+      document.getElementById('bidModal').classList.remove('hidden');
+      setTimeout(()=> document.getElementById('bidAmount').focus(), 0);
+    }
+    function closeBid(){ document.getElementById('bidModal').classList.add('hidden'); }
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeBid(); });
+    document.getElementById('bidCancel').addEventListener('click', closeBid);
+    document.getElementById('bidSave').addEventListener('click', ()=>{
+      const amount = Number(document.getElementById('bidAmount').value);
+      if(!isFinite(amount) || amount < 0){ alert('Geçerli bir teklif girin.'); return; }
+      const firmId = document.getElementById('bidFirm').value;
+      let firms = readFirms();
+      if(firmId === '__GENEL__'){
+        const exists = firms.find(f=>f.ad === 'GENEL');
+        if(!exists){
+          const f = { id: crypto.randomUUID(), ad: 'GENEL', aktif: true, ts: Date.now() };
+          firms.unshift(f);
+          writeFirms(firms);
+        }
+      }
+      const firm = readFirms().find(f=>f.id===firmId) || { id: firmId, ad: (firmId==='__GENEL__' ? 'GENEL' : ''), aktif:true };
+
+      const arr = read();
+      const idx = arr.findIndex(x=>x.id===CURRENT_BID_ID);
+      if(idx<0){ closeBid(); return; }
+      if(!Array.isArray(arr[idx].bids)) arr[idx].bids = [];
+      if(!(firm && firm.aktif)){
+        alert('Teklif eklemek için bir firma seçin. (İhaleye Katılanlar sayfasından firmayı AKTİF yapabilirsiniz)');
+        return;
+      }
+      arr[idx].bids.push({ firmId: firm.id, firmName: firm.ad || 'GENEL', amount, ts: Date.now() });
+      write(arr);
+      render();
+      closeBid();
+    });
+
+    // NAV
+    function showSection(key){
+      const aI=$('#btnNavIhale'), aD=$('#btnNavDashboard'), aF=$('#btnNavKatilimcilar'), aS=$('#btnNavSatilan');
+      const sI=$('#sec-ihale'), sD=$('#sec-dashboard'), sF=$('#sec-katilimcilar'), sS=$('#sec-satilan');
+      [aI,aD,aF,aS].forEach(b=>b.classList.remove('active'));
+      [sI,sD,sF,sS].forEach(s=>s.classList.add('hidden'));
+      if(key==='ihale'){
+        sI.classList.remove('hidden'); aI.classList.add('active'); location.hash='#ihale';
+      } else if(key==='katilimcilar'){
+        sF.classList.remove('hidden'); aF.classList.add('active'); try{renderFirms()}catch{} location.hash='#katilimcilar';
+      } else if(key==='satilan'){
+        sS.classList.remove('hidden'); aS.classList.add('active'); renderSold(); location.hash='#satilan';
+      } else {
+        sD.classList.remove('hidden'); aD.classList.add('active'); location.hash='#dashboard';
+      }
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    document.getElementById('btnNavIhale').addEventListener('click',()=>showSection('ihale'));
+    document.getElementById('btnNavDashboard').addEventListener('click',()=>showSection('dashboard'));
+    document.getElementById('btnNavKatilimcilar').addEventListener('click',()=>showSection('katilimcilar'));
+    document.getElementById('btnNavSatilan').addEventListener('click',()=>showSection('satilan'));
+
+    // İlk yükleme
+    if(!localStorage.getItem(LS_KEY)) write([]);
+    if(!localStorage.getItem(LS_KEY+'_firms')) localStorage.setItem(LS_KEY+'_firms','[]');
+    render();
+    const navigateByHash=()=>{ const h=(location.hash||'').toLowerCase(); if(h==='#ihale') showSection('ihale'); else if(h==='#katilimcilar') showSection('katilimcilar'); else if(h==='#satilan') showSection('satilan'); else showSection('dashboard'); };
+    window.addEventListener('hashchange', navigateByHash); navigateByHash();
+
+    // Satılmışlar
+    function readSold(){ const KEY=LS_KEY+'_sold'; try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return []} }
+    function writeSold(arr){ const KEY=LS_KEY+'_sold'; localStorage.setItem(KEY, JSON.stringify(arr)); }
+    function renderSold(){
+      const tbody=document.querySelector('#tblSold tbody'); if(!tbody) return;
+      const dataAll=readSold();
+      const F=id=> (document.getElementById(id)?.value||'').toLowerCase().trim();
+      const f={ tarih:F('f-tarih'), plaka:F('f-plaka'), model:F('f-model'), modelYili:F('f-modelYili'), sonKm:F('f-sonKm'), vites:F('f-vites'), yakit:F('f-yakit'), tramer:F('f-tramer'), sekar:F('f-sekar'), acil:F('f-acil'), adil:F('f-adil'), buyer:F('f-buyer'), soldPrice:F('f-soldPrice'), reason:F('f-reason'), soldDate:F('f-soldDate') };
+      const fmtNum=v=> (v||v===0)? String(Number(v).toLocaleString('tr-TR')):'';
+      const fmtDate=ts=> new Date(ts||Date.now()).toLocaleDateString('tr-TR');
+      const data=dataAll.filter(x=>{
+        const row={ tarih:(x.tarih||'').toLowerCase(), plaka:(x.plaka||'').toLowerCase(), model:(x.aracTipi||'').toLowerCase(), modelYili:String(x.modelYili??'').toLowerCase(), sonKm:(x.sonKm!=null? String(x.sonKm):'').toLowerCase(), vites:(x.vites||'').toLowerCase(), yakit:(x.yakit||'').toLowerCase(), tramer:(x.tramer||'').toLowerCase(), sekar:fmtNum(x.sekarFiyat).toLowerCase(), acil:fmtNum(x.acilFiyat).toLowerCase(), adil:fmtNum(x.adilFiyat).toLowerCase(), buyer:(x.soldBuyer||'').toLowerCase(), soldPrice:fmtNum(x.soldPrice).toLowerCase(), reason:(x.soldReason==='yonetim'?'Yönetim Onayı':'Satış Onayı').toLowerCase(), soldDate:fmtDate(x.soldTs).toLowerCase() };
+        return (!f.tarih||row.tarih.includes(f.tarih))&&(!f.plaka||row.plaka.includes(f.plaka))&&(!f.model||row.model.includes(f.model))&&(!f.modelYili||row.modelYili.includes(f.modelYili))&&(!f.sonKm||row.sonKm.includes(f.sonKm))&&(!f.vites||row.vites.includes(f.vites))&&(!f.yakit||row.yakit.includes(f.yakit))&&(!f.tramer||row.tramer.includes(f.tramer))&&(!f.sekar||row.sekar.includes(f.sekar))&&(!f.acil||row.acil.includes(f.acil))&&(!f.adil||row.adil.includes(f.adil))&&(!f.buyer||row.buyer.includes(f.buyer))&&(!f.soldPrice||row.soldPrice.includes(f.soldPrice))&&(!f.reason||row.reason.includes(f.reason))&&(!f.soldDate||row.soldDate.includes(f.soldDate));
+      });
+      let n=0;
+      tbody.innerHTML=data.map(x=>{
+        const topBid = (Array.isArray(x.bids)&&x.bids.length) ? x.bids.slice().sort((a,b)=>Number(b.amount||0)-Number(a.amount||0))[0] : null;
+        const details = (Array.isArray(x.bids)&&x.bids.length)
+          ? '<div class="hint">Teklifler ('+x.bids.length+')</div><ul style="margin:6px 0 0 0;padding-left:16px">'+
+              x.bids.slice().sort((a,b)=>Number(b.amount||0)-Number(a.amount||0)).map(b=>
+                '<li style="display:flex;align-items:center;gap:6px"><strong>'+ (b.firmName||'Firma') +'</strong><span style="margin-left:auto">'+ (Number(b.amount||0)).toLocaleString('tr-TR') +' <span class="try">₺</span></span></li>'
+              ).join('') + '</ul>'
+          : '<span class="hint">Henüz teklif yok.</span>';
+        return `
+          <tr data-id="${x.id}">
+            <td>${++n}</td>
+            <td>${x.tarih||''}</td>
+            <td><strong>${x.plaka}</strong></td>
+            <td>${x.aracTipi}</td>
+            <td>${x.modelYili??''}</td>
+            <td>${x.sonKm?.toLocaleString('tr-TR')??''}</td>
+            <td>${x.vites??''}</td>
+            <td>${x.yakit??''}</td>
+            <td>${x.tramer??''}</td>
+            <td class="right">${tl(x.sekarFiyat)}</td>
+            <td class="right">${tl(x.acilFiyat)}</td>
+            <td class="right">${tl(x.adilFiyat)}</td>
+            <td>${x.soldBuyer||''}</td>
+            <td class="right">${tl(x.soldPrice)}</td>
+            <td>${x.soldReason==='yonetim'?'Yönetim Onayı':'Satış Onayı'}</td>
+            <td>${new Date(x.soldTs||Date.now()).toLocaleDateString('tr-TR')}</td>
+            <td>
+              <div class="bid-cell">
+                <span class="bid-amount" data-id="${x.id}">${topBid? (Number(topBid.amount)||0).toLocaleString('tr-TR')+' <span class="try">₺</span> '+(topBid.firmName||'') : '—'}</span>
+              </div>
+            </td>
+            <td><button class="btn delete tiny" data-sold-del="${x.id}">Sil</button></td>
+          </tr>
+          <tr class="${(window._expandedSoldBids && window._expandedSoldBids.has(x.id))?'':'hidden'}" data-for="${x.id}"><td colspan="18">${details}</td></tr>
+        `;
+      }).join('');
+      tweakBidAmountLayout();
+    }
+    function onSoldTableClick(e){
+      const amt=e.target.closest('.bid-amount');
+      if(amt){
+        const id=amt.dataset.id; window._expandedSoldBids=window._expandedSoldBids||new Set();
+        if(window._expandedSoldBids.has(id)) window._expandedSoldBids.delete(id); else window._expandedSoldBids.add(id);
+        renderSold(); return;
+      }
+      const btn=e.target.closest('button[data-sold-del]'); if(!btn) return;
+      const id=btn.getAttribute('data-sold-del'); const arr=readSold(); const idx=arr.findIndex(x=>x&&x.id===id); if(idx<0) return;
+      if(confirm('Bu satışı silmek istiyor musunuz?')){ arr.splice(idx,1); writeSold(arr); renderSold(); }
+    }
+    const tblSoldEl=document.getElementById('tblSold'); if(tblSoldEl){ tblSoldEl.addEventListener('click', onSoldTableClick); tblSoldEl.addEventListener('input', e=>{ if(e.target.classList.contains('sold-filter')) renderSold(); }); }
+
+    // Firmalar
+    const FIRMS_KEY=LS_KEY+'_firms';
+    const readFirms = ()=>{ try{return JSON.parse(localStorage.getItem(FIRMS_KEY))||[]}catch{return []} };
+    const writeFirms = (arr)=> localStorage.setItem(FIRMS_KEY, JSON.stringify(arr));
+    function renderFirms(){ const tbody=document.querySelector('#tblFirm tbody'); if(!tbody) return; const q=($('#qFirm')?.value||'').toLowerCase(); const data=readFirms().filter(x=>x.ad.toLowerCase().includes(q)); tbody.innerHTML=data.map((x,i)=>`<tr data-id="${x.id}"><td>${i+1}</td><td>${x.ad}</td><td><div class="btns"><button class="btn tiny ${x.aktif?'primary':''}" data-fact="set-active">Aktif</button><button class="btn tiny ${!x.aktif?'primary':''}" data-fact="set-passive">Pasif</button></div></td><td><button class="btn delete" data-fact="del">Sil</button></td></tr>`).join(''); }
+    function addFirm(){ const ad=$('#firmaAd').value.trim().toLocaleUpperCase('tr-TR'); if(!ad){alert('Firma adı zorunludur.');return;} const arr=readFirms(); arr.unshift({id:crypto.randomUUID(), ad, aktif:false, ts:Date.now()}); writeFirms(arr); renderFirms(); $('#frmFirm').reset(); $('#firmaAd').focus(); }
+    function onFirmTableClick(e){ const tr=e.target.closest('tr[data-id]'); if(!tr) return; const id=tr.getAttribute('data-id'); const act=e.target.getAttribute('data-fact'); if(!act) return; const arr=readFirms(); const idx=arr.findIndex(x=>x.id===id); if(idx<0) return; if(act==='set-active'){arr[idx].aktif=true;} else if(act==='set-passive'){arr[idx].aktif=false;} else if(act==='del'){ if(!confirm('Silinsin mi?')) return; arr.splice(idx,1);} writeFirms(arr); renderFirms(); }
+
+    // Dinleyiciler
+    document.getElementById('btnAdd').addEventListener('click', add);
+    document.getElementById('tbl').addEventListener('click', onTableClick);
+    document.getElementById('q').addEventListener('input', render);
+    document.getElementById('btnFirmAdd').addEventListener('click', addFirm);
+    document.getElementById('tblFirm').addEventListener('click', onFirmTableClick);
+    document.getElementById('qFirm').addEventListener('input', renderFirms);
+
+    // Başlangıç veri alanları
+    if(!localStorage.getItem(LS_KEY)) write([]);
+    if(!localStorage.getItem(FIRMS_KEY)) localStorage.setItem(FIRMS_KEY,'[]');
+    render(); renderFirms();
+
+    // Basit testler
+    (function runTests(){
+      const out=[]; const ok=(name,cond)=>{ out.push((cond?'✅ ':'❌ ')+name); console.assert(cond,name); };
+      try{ ok('parseNum("123.45")', parseNum('123.45')===123.45); }catch{ ok('parseNum hata', false); }
+      try{ ok('parseNum("") => null', parseNum('')===null); }catch{ ok('parseNum("") hata', false); }
+      try{ render(); ok('render() no-throw', true);}catch(e){ ok('render() no-throw', false); }
+      try{ renderSold(); ok('renderSold() no-throw', true);}catch(e){ ok('renderSold() no-throw', false); }
+      try{ renderFirms(); ok('renderFirms() no-throw', true);}catch(e){ ok('renderFirms() no-throw', false); }
+      const el=document.getElementById('testOutput'); if(el) el.innerHTML=out.map(x=>`<div>${x}</div>`).join('');
+    })();
+  </script>
+</body>
+</html>

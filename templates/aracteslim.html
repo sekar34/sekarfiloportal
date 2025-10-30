@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<title>Araç Teslim Sistemi (Yerel)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+
+/* --- Global Topbar (SEKAR FİLO + sayfa etiketi + Ana Sayfa) --- */
+.topbar{background:#0b6f3a;color:#fff;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar .brand{font-weight:800;letter-spacing:.4px}
+.topbar .badge{background:rgba(255,255,255,.18);color:#fff;padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);font-weight:700;margin-left:10px;display:inline-block}
+.topbar .home-link{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);padding:8px 14px;border-radius:12px;font-weight:700;display:inline-block}
+.topbar .home-link:hover{background:rgba(255,255,255,.08)}
+@media (max-width:600px){
+  .topbar{padding:8px 10px}
+  .topbar .badge{display:none}
+}
+
+  :root{--g:#006f3c;--g2:#004f2a;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f5;color:#222}
+  header{background:var(--g);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:20px}
+  .btn{background:var(--g);color:#fff;border:none;border-radius:6px;padding:8px 12px;cursor:pointer}
+  .btn:hover{background:var(--g2)}
+  a.btn{display:inline-block;text-decoration:none;color:#fff}
+  .toolbar .btn{margin-left:6px}
+  .wrap{padding:18px}
+  h2{margin:8px 0 14px 0}
+  table{width:100%;border-collapse:collapse;margin-top:14px;background:#fff}
+  th,td{border:1px solid #d7d7d7;padding:6px 8px;text-align:center;vertical-align:middle}
+  th{background:var(--g);color:#fff}
+  .filter-row input{width:95%;padding:5px}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;background:#eee}
+  .ok{background:#e8f5e9;color:#1b5e20}
+  .warn{background:#fff8e1;color:#8d6e63}
+  .act-btn{border:none;border-radius:4px;color:#fff;padding:4px 8px;cursor:pointer}
+  .edit{background:#f39c12}
+  .del{background:#d32f2f}
+  .okbtn{background:#2e7d32}
+  .grid{display:none}
+  .grid.active{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .row label{font-size:14px}
+  .row input,.row select{padding:6px;border:1px solid #ccc;border-radius:6px}
+  .row input[type="date"]{padding-right:0}
+  .muted{color:#777}
+  .note{margin-top:6px;font-size:12px;color:#666}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:999}
+  .modal .box{background:#fff;border-radius:10px;padding:16px;max-width:700px;width:92%}
+  .modal h3{margin:0 0 10px 0}
+  textarea{width:100%;min-height:220px;border:1px solid #ccc;border-radius:8px;padding:10px;font-family:ui-monospace,Consolas,monospace}
+  .row-ml{margin-left:6px}
+</style>
+</head>
+<body>
+<div class="topbar"><div><span class="brand">SEKAR FİLO</span><span class="badge">ARAÇ TESLİM</span></div><a class="home-link" href="{{ url_for('index') }}">Ana Sayfa</a></div>
+
+<header>
+  <h1>🚗 Araç Teslim Sistemi</h1>
+  <div class="toolbar">
+    <a class="btn" href="http://127.0.0.1:5000/">🏠 Ana Sayfa</a>
+    <button class="btn" onclick="show('teslim')">📋 Teslimatlar</button>
+    <button class="btn" onclick="show('iade')">📦 İadeler</button>
+    <button class="btn" onclick="show('rapor')">📊 Raporlar</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- TESLİM -->
+  <section id="page-teslim" class="grid active">
+    <h2>Araç Teslim Kaydı</h2>
+    <form id="formTeslim" class="row" onsubmit="saveTeslim(event)">
+      <label>Tarih: <input type="date" name="tarih" required></label>
+      <label>Plaka: <input type="text" name="plaka" required></label>
+      <label>Model: <input type="text" name="model" required></label>
+      <label>Firma: <input type="text" name="firma" required></label>
+      <label>Teslim Alan Kişi: <input type="text" name="kisi" required></label>
+      <label>İrtibat No: <input type="text" name="irtibat" required></label>
+      <button class="btn" type="submit">Kaydet</button>
+      <button class="btn row-ml" type="button" onclick="openBulk('TESLIM')">➕ Toplu Ekle</button>
+    </form>
+
+    <div style="margin-top:10px">
+      Durum:
+      <select id="filtreTeslim" onchange="renderTeslim()">
+        <option value="ALL">Hepsi</option>
+        <option value="BEK">Teslimat Bekliyor</option>
+        <option value="OK">Teslim Edildi</option>
+      </select>
+    </div>
+
+    <table id="tabTeslim">
+      <thead>
+        <tr>
+          <th>#</th><th>Tarih</th><th>Plaka</th><th>Model</th><th>Firma</th>
+          <th>Kişi</th><th>İrtibat</th><th>Durum</th><th>İşlem</th>
+        </tr>
+        <tr class="filter-row">
+          <td></td>
+          <td><input oninput="renderTeslim()" data-col="tarih"></td>
+          <td><input oninput="renderTeslim()" data-col="plaka"></td>
+          <td><input oninput="renderTeslim()" data-col="model"></td>
+          <td><input oninput="renderTeslim()" data-col="firma"></td>
+          <td><input oninput="renderTeslim()" data-col="kisi"></td>
+          <td><input oninput="renderTeslim()" data-col="irtibat"></td>
+          <td></td><td></td>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- İADE -->
+  <section id="page-iade" class="grid">
+    <h2>Araç İade Kaydı</h2>
+    <form id="formIade" class="row" onsubmit="saveIade(event)">
+      <label>Tarih: <input type="date" name="tarih" required></label>
+      <label>Plaka: <input type="text" name="plaka" required></label>
+      <label>Model: <input type="text" name="model" required></label>
+      <label>Firma: <input type="text" name="firma" required></label>
+      <label>İade Eden Kişi: <input type="text" name="kisi" required></label>
+      <label>İrtibat No: <input type="text" name="irtibat" required></label>
+      <label>KM: <input type="number" name="km" required></label>
+      <button class="btn" type="submit">Kaydet</button>
+      <button class="btn row-ml" type="button" onclick="openBulk('IADE')">➕ Toplu Ekle</button>
+    </form>
+
+    <div style="margin-top:10px">
+      Durum:
+      <select id="filtreIade" onchange="renderIade()">
+        <option value="ALL">Hepsi</option>
+        <option value="BEK">İade Bekliyor</option>
+        <option value="OK">İade Edildi</option>
+      </select>
+    </div>
+
+    <table id="tabIade">
+      <thead>
+        <tr>
+          <th>#</th><th>Tarih</th><th>Plaka</th><th>Model</th><th>Firma</th>
+          <th>Kişi</th><th>İrtibat</th><th>KM</th><th>Durum</th><th>İşlem</th>
+        </tr>
+        <tr class="filter-row">
+          <td></td>
+          <td><input oninput="renderIade()" data-col="tarih"></td>
+          <td><input oninput="renderIade()" data-col="plaka"></td>
+          <td><input oninput="renderIade()" data-col="model"></td>
+          <td><input oninput="renderIade()" data-col="firma"></td>
+          <td><input oninput="renderIade()" data-col="kisi"></td>
+          <td><input oninput="renderIade()" data-col="km"></td>
+          <td></td><td></td>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- RAPOR -->
+  <section id="page-rapor" class="grid">
+    <h2>📊 Aylık Teslim & İade Raporu</h2>
+    <p class="muted">Veriler bu tarayıcıdaki LocalStorage’dan derlenir.</p>
+    <table id="tabRapor">
+      <thead>
+        <tr>
+          <th>Yıl</th>
+          <th>Ocak</th><th>Şubat</th><th>Mart</th><th>Nisan</th><th>Mayıs</th><th>Haziran</th>
+          <th>Temmuz</th><th>Ağustos</th><th>Eylül</th><th>Ekim</th><th>Kasım</th><th>Aralık</th>
+          <th>Toplam</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="note">Not: Başka bir bilgisayarda/ tarayıcıda kayıtlar görünmez. Sunucu bağlamak isterseniz tekrar haber verin.</p>
+  </section>
+
+</div>
+
+<!-- TOPLU EKLE MODALI -->
+<div id="bulkModal" class="modal" onclick="closeBulk(event)">
+  <div class="box" onclick="event.stopPropagation()">
+    <h3>➕ Toplu Kayıt Ekle</h3>
+    <p class="muted">Excel’den satırları **kopyalayıp** aşağıya yapıştırın. Sütunlar sırası: <b>Tarih</b> | <b>Plaka</b> | <b>Model</b> | <b>Firma</b> | <b>Kişi</b> | <b>İrtibat</b> (İade’de <b>KM</b> de ekleyin). Ayırıcı TAB/;/, olabilir.</p>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+      <label>Durum:
+        <select id="bulkDurum">
+          <option value="OK">Tamamlandı</option>
+          <option value="BEK">Bekliyor</option>
+        </select>
+      </label>
+      <input type="file" id="bulkFile" accept=".csv,text/csv" />
+      <button class="btn" onclick="importCSV()">CSV Yükle</button>
+      <span class="muted">— veya —</span>
+      <button class="btn" onclick="pasteParse()">Yapıştırılanı Ekle</button>
+    </div>
+    <textarea id="bulkText" placeholder="Buraya Excel’den kopyaladığınız satırları yapıştırın…"></textarea>
+    <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="bulkAdd()">Ekle</button>
+      <button class="btn" onclick="hideBulk()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== Basit yardımcılar ====== */
+const qs = (sel, el=document) => el.querySelector(sel);
+const qsa = (sel, el=document) => [...el.querySelectorAll(sel)];
+const fmtDateTR = iso => iso ? new Date(iso).toLocaleDateString('tr-TR') : '';
+const toISO = dTR => { // 'gg.aa.yyyy' -> 'yyyy-mm-dd'
+  if(!dTR) return '';
+  const [g,a,y] = dTR.replaceAll('/','.').split('.');
+  if(!y) return dTR;
+  return `${y}-${String(a).padStart(2,'0')}-${String(g).padStart(2,'0')}`;
+};
+const LS = {
+  read(key, fallback) { try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }catch{ return fallback; } },
+  write(key, val) { localStorage.setItem(key, JSON.stringify(val)); },
+};
+let teslim = LS.read('teslim', []);
+let iade   = LS.read('iade',   []);
+
+/* ====== ÖN YÜKLENEN 3 ÖRNEK KAYIT (sadece ilk açılışta) ====== */
+(function preloadOnce(){
+  if(LS.read('__demo_loaded__', false)) return;
+  const demo = [
+    {tarih:'2025-10-03', plaka:'34ABC888', model:'RENAULT CLIO EVOLUTION 1.0 TCE X-TRONIC 90 HP', firma:'TOHOS YAT İNŞ. AŞ', kisi:'KUBİLAY ARSLANTAŞ', irtibat:'0532 123 45 67', durum:'OK'},
+    {tarih:'2025-10-03', plaka:'34EUZ257', model:'RENAULT CLIO EVOLUTION 1.0 TCE X-TRONIC 90 HP', firma:'İLAB HOLDİNG A.Ş.', kisi:'HARUN ŞENTÜRK', irtibat:'0533 123 45 78', durum:'OK'},
+    {tarih:'2025-09-29', plaka:'34NP143', model:'FIAT EGEA SEDAN 1.6 E-TORQ 110 HP', firma:'İLAB HOLDING A.Ş.', kisi:'FATİH TUNÇKETMEN', irtibat:'0549 123 45 41', durum:'OK'},
+  ].map(x=>({id:crypto.randomUUID(),...x}));
+  teslim = demo.concat(teslim);
+  LS.write('teslim', teslim);
+  LS.write('__demo_loaded__', true);
+})();
+
+/* ====== Sayfa geçişi ====== */
+function show(which){
+  qsa('.grid').forEach(s=>s.classList.remove('active'));
+  qs('#page-'+which).classList.add('active');
+  if(which==='rapor') renderRapor();
+}
+
+/* ====== TESLİM ====== */
+function saveTeslim(e){
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const row = {
+    id: crypto.randomUUID(),
+    tarih: f.get('tarih'),
+    plaka: f.get('plaka').toUpperCase(),
+    model: f.get('model').toUpperCase(),
+    firma: f.get('firma').toUpperCase(),
+    kisi:  f.get('kisi').toUpperCase(),
+    irtibat: f.get('irtibat'),
+    durum: 'BEK'
+  };
+  teslim.unshift(row);
+  LS.write('teslim', teslim);
+  e.target.reset();
+  renderTeslim();
+}
+function setTeslimOk(id){
+  const r = teslim.find(x=>x.id===id); if(!r) return;
+  r.durum='OK'; LS.write('teslim', teslim); renderTeslim();
+}
+function delTeslim(id){
+  teslim = teslim.filter(x=>x.id!==id); LS.write('teslim', teslim); renderTeslim();
+}
+function renderTeslim(){
+  const tbody = qs('#tabTeslim tbody');
+  tbody.innerHTML = '';
+  const filt = qs('#filtreTeslim').value;
+  const inputs = qsa('#tabTeslim .filter-row input');
+  const fobj = {}; inputs.forEach(inp => { fobj[inp.dataset.col] = (inp.value||'').trim().toUpperCase(); });
+
+  let data = teslim.slice();
+  if(filt==='BEK') data = data.filter(r=>r.durum==='BEK');
+  if(filt==='OK')  data = data.filter(r=>r.durum==='OK');
+
+  data = data.filter(r=>{
+    for(const k of Object.keys(fobj)){
+      if(!fobj[k]) continue;
+      const val = (k==='tarih'?fmtDateTR(r[k]):(r[k]??'')).toString().toUpperCase();
+      if(!val.includes(fobj[k])) return false;
+    }
+    return true;
+  });
+
+  data.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${fmtDateTR(r.tarih)}</td>
+      <td>${r.plaka}</td>
+      <td>${r.model}</td>
+      <td>${r.firma}</td>
+      <td>${r.kisi}</td>
+      <td>${r.irtibat}</td>
+      <td>${r.durum==='OK'?'<span class="chip ok">Teslim Edildi</span>':'<span class="chip warn">Teslimat Bekliyor</span>'}</td>
+      <td>
+        ${r.durum==='BEK'?`<button class="act-btn okbtn" onclick="setTeslimOk('${r.id}')">✅ Teslim Et</button>`:''}
+        <button class="act-btn edit" onclick="editOpen('TESLIM','${r.id}')">✏️ Düzenle</button>
+        <button class="act-btn del"  onclick="delTeslim('${r.id}')">🗑 Sil</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ====== İADE ====== */
+function saveIade(e){
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const row = {
+    id: crypto.randomUUID(),
+    tarih: f.get('tarih'),
+    plaka: f.get('plaka').toUpperCase(),
+    model: f.get('model').toUpperCase(),
+    firma: f.get('firma').toUpperCase(),
+    kisi:  f.get('kisi').toUpperCase(),
+    irtibat: f.get('irtibat'),
+    km: Number(f.get('km')||0),
+    durum: 'BEK'
+  };
+  iade.unshift(row);
+  LS.write('iade', iade);
+  e.target.reset();
+  renderIade();
+}
+function setIadeOk(id){
+  const r = iade.find(x=>x.id===id); if(!r) return;
+  r.durum='OK'; LS.write('iade', iade); renderIade();
+}
+function delIade(id){
+  iade = iade.filter(x=>x.id!==id); LS.write('iade', iade); renderIade();
+}
+function renderIade(){
+  const tbody = qs('#tabIade tbody');
+  tbody.innerHTML = '';
+  const filt = qs('#filtreIade').value;
+  const inputs = qsa('#tabIade .filter-row input');
+  const fobj = {}; inputs.forEach(inp => { fobj[inp.dataset.col] = (inp.value||'').trim().toUpperCase(); });
+
+  let data = iade.slice();
+  if(filt==='BEK') data = data.filter(r=>r.durum==='BEK');
+  if(filt==='OK')  data = data.filter(r=>r.durum==='OK');
+
+  data = data.filter(r=>{
+    for(const k of Object.keys(fobj)){
+      if(!fobj[k]) continue;
+      const val = (k==='tarih'?fmtDateTR(r[k]):(r[k]??'')).toString().toUpperCase();
+      if(!val.includes(fobj[k])) return false;
+    }
+    return true;
+  });
+
+  data.forEach((r,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${fmtDateTR(r.tarih)}</td>
+      <td>${r.plaka}</td>
+      <td>${r.model}</td>
+      <td>${r.firma}</td>
+      <td>${r.kisi}</td>
+      <td>${r.irtibat}</td>
+      <td>${r.km}</td>
+      <td>${r.durum==='OK'?'<span class="chip ok">İade Edildi</span>':'<span class="chip warn">İade Bekliyor</span>'}</td>
+      <td>
+        ${r.durum==='BEK'?`<button class="act-btn okbtn" onclick="setIadeOk('${r.id}')">✅ İade Et</button>`:''}
+        <button class="act-btn edit" onclick="editOpen('IADE','${r.id}')">✏️ Düzenle</button>
+        <button class="act-btn del"  onclick="delIade('${r.id}')">🗑 Sil</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ====== Düzenleme (basit prompt) ====== */
+function editOpen(type,id){
+  const isT = (type==='TESLIM');
+  const arr = isT ? teslim : iade;
+  const r = arr.find(x=>x.id===id); if(!r) return;
+  const f = (label, val)=>prompt(label, val ?? '') ?? val;
+
+  r.tarih = toISO(f('Tarih (gg.aa.yyyy veya yyyy-aa-gg)', r.tarih.includes('.')?r.tarih.split('.').reverse().join('-'):r.tarih));
+  r.plaka = f('Plaka', r.plaka);
+  r.model = f('Model', r.model);
+  r.firma = f('Firma', r.firma);
+  r.kisi  = f('Kişi',  r.kisi);
+  r.irtibat = f('İrtibat', r.irtibat);
+  if(!isT) r.km = Number(f('KM', r.km));
+
+  if(isT){ LS.write('teslim', teslim); renderTeslim(); }
+  else   { LS.write('iade',   iade);   renderIade();   }
+}
+
+/* ====== RAPOR ====== */
+function renderRapor(){
+  const tbody = qs('#tabRapor tbody');
+  tbody.innerHTML = '';
+  const data = {};
+  teslim.forEach(r=>{
+    if(r.durum!=='OK' || !r.tarih) return;
+    const y = r.tarih.slice(0,4), m = +r.tarih.slice(5,7)-1;
+    data[y] ??= {teslim:Array(12).fill(0), iade:Array(12).fill(0)};
+    data[y].teslim[m]++; 
+  });
+  iade.forEach(r=>{
+    if(r.durum!=='OK' || !r.tarih) return;
+    const y = r.tarih.slice(0,4), m = +r.tarih.slice(5,7)-1;
+    data[y] ??= {teslim:Array(12).fill(0), iade:Array(12).fill(0)};
+    data[y].iade[m]++; 
+  });
+
+  Object.keys(data).sort().forEach(y=>{
+    const T=data[y].teslim, I=data[y].iade;
+    const sumT=T.reduce((a,b)=>a+b,0), sumI=I.reduce((a,b)=>a+b,0);
+    const tr1=document.createElement('tr');
+    tr1.innerHTML = `<td>${y} Teslim</td>${T.map(n=>`<td>${n}</td>`).join('')}<td>${sumT}</td>`;
+    const tr2=document.createElement('tr');
+    tr2.innerHTML = `<td>${y} İade</td>${I.map(n=>`<td>${n}</td>`).join('')}<td>${sumI}</td>`;
+    tbody.appendChild(tr1); tbody.appendChild(tr2);
+  });
+}
+
+/* ====== TOPLU EKLE ====== */
+let bulkType = 'TESLIM'; // TESLIM | IADE
+function openBulk(type){ bulkType=type; qs('#bulkModal').style.display='flex'; }
+function hideBulk(){ qs('#bulkModal').style.display='none'; qs('#bulkText').value=''; qs('#bulkFile').value=''; }
+function closeBulk(e){ if(e.target.id==='bulkModal') hideBulk(); }
+
+function parseLines(text){
+  const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const rows = [];
+  for(const line of lines){
+    // Ayırıcı: TAB öncelik; yoksa ; veya ,
+    const parts = line.split(/\t|;|,/).map(x=>x.trim());
+    if(parts.length<6) continue;
+    rows.push(parts);
+  }
+  return rows;
+}
+function bulkAdd(){
+  const txt = qs('#bulkText').value;
+  const rows = parseLines(txt);
+  const d = qs('#bulkDurum').value; // OK/BEK
+  if(bulkType==='TESLIM'){
+    rows.forEach(p=>{
+      const [tarih, plaka, model, firma, kisi, irtibat] = p;
+      teslim.push({
+        id: crypto.randomUUID(),
+        tarih: toISO(tarih),
+        plaka: (plaka||'').toUpperCase(),
+        model: (model||'').toUpperCase(),
+        firma: (firma||'').toUpperCase(),
+        kisi:  (kisi ||'').toUpperCase(),
+        irtibat: irtibat||'',
+        durum: d
+      });
+    });
+    LS.write('teslim', teslim); renderTeslim();
+  } else {
+    rows.forEach(p=>{
+      const [tarih, plaka, model, firma, kisi, irtibat, km] = p;
+      iade.push({
+        id: crypto.randomUUID(),
+        tarih: toISO(tarih),
+        plaka: (plaka||'').toUpperCase(),
+        model: (model||'').toUpperCase(),
+        firma: (firma||'').toUpperCase(),
+        kisi:  (kisi ||'').toUpperCase(),
+        irtibat: irtibat||'',
+        km: Number(km||0),
+        durum: d
+      });
+    });
+    LS.write('iade', iade); renderIade();
+  }
+  hideBulk();
+}
+function pasteParse(){ /* sadece görünür, ekleme bulkAdd ile olacak */ alert('Satırları yapıştırdıktan sonra "Ekle"ye basın.'); }
+function importCSV(){
+  const f = qs('#bulkFile').files?.[0]; if(!f) return alert('CSV seçin');
+  const reader = new FileReader();
+  reader.onload = e => { qs('#bulkText').value = e.target.result; };
+  reader.readAsText(f, 'utf-8');
+}
+
+/* ====== Başlangıç ====== */
+window.addEventListener('DOMContentLoaded',()=>{
+  renderTeslim();
+  renderIade();
+});
+</script>
+</body>
+</html>

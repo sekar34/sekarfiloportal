@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>{{ title or "Ana Sayfa" }}</title>
+<style>
+    :root{
+      --green-800:#075e2b;
+      --green-700:#0b7a3a;
+      --green-600:#148a43;
+      --green-500:#1ea64d;
+      --green-400:#46b864;
+      --surface:#f6f8f6;
+      --border:#dce5dc;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      margin:0;
+      background:var(--surface);
+      color:#0f172a;
+    }
+    .header{
+      background:var(--green-700);
+      color:#fff;
+      padding:16px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-bottom:4px solid var(--green-600);
+      position:sticky; top:0; z-index:10;
+    }
+    .header__title{
+      margin:0;
+      font-weight:800;
+      letter-spacing:.5px;
+      text-align:center;
+      font-size:clamp(18px,2.6vw,28px);
+      text-transform:uppercase;
+    }
+    .container{
+      max-width:1100px;
+      margin:24px auto;
+      padding:0 20px 32px;
+    }
+    .intro{
+      margin:0 0 8px;
+      color:#334155;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap:16px;
+      margin-top:16px;
+    }
+    .card{
+      display:block;
+      text-decoration:none;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:18px 18px;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .12s ease;
+      position:relative;
+      overflow:hidden;
+      color:inherit;
+    }
+    .card::after{
+      content:"";
+      position:absolute; inset:0;
+      background:linear-gradient(180deg, rgba(14,165,60,0.06), transparent 40%);
+      pointer-events:none;
+    }
+    .card h2{
+      margin:0 0 8px;
+      font-size:18px;
+      color:var(--green-700);
+      font-weight:700;
+    }
+    .card p{
+      margin:0; font-size:14px; color:#556070;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      border-color: var(--green-500);
+      box-shadow: 0 10px 22px rgba(0,0,0,.08);
+    }
+    .card:hover h2{ color:var(--green-600); }
+  </style>
+</head>
+<body>
+<div class="header">
+<h1 class="header__title">SEKAR FİLO YÖNETİM HİZMETLERİ</h1>
+</div>
+<div class="container">
+<div class="grid"><a class="card" href="{{ url_for('onayno') }}"><h2>Onay No</h2><p>Onay numarası işlemleri</p></a><a class="card" href="{{ url_for('arac_satis') }}"><h2>Araç Satış</h2><p>Araç satış süreçleri</p></a><a class="card" href="{{ url_for('arac_teslim') }}"><h2>Araç Teslim</h2><p>Teslimat işlemleri</p></a><a class="card" href="{{ url_for('ikame') }}"><h2>İkame Araç</h2><p>İkame araç süreçleri</p></a><a class="card" href="{{ url_for('arac_takip') }}"><h2>Araç Takip</h2><p>Servis/operasyon araç takibi</p></a><a class="card" href="{{ url_for('lastik_takip') }}"><h2>Lastik Takip</h2><p>Lastik hak ve sipariş süreçleri</p></a></div>
+</div>
+</body>
+</html>

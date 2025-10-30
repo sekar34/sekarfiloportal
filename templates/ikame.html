@@ -1,0 +1,396 @@
+<!-- Navbar: Ana Sayfa -->
+<style id="ikameNavStyles">
+
+/* --- Global Topbar (SEKAR FİLO + sayfa etiketi + Ana Sayfa) --- */
+.topbar{background:#0b6f3a;color:#fff;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar .brand{font-weight:800;letter-spacing:.4px}
+.topbar .badge{background:rgba(255,255,255,.18);color:#fff;padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);font-weight:700;margin-left:10px;display:inline-block}
+.topbar .home-link{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);padding:8px 14px;border-radius:12px;font-weight:700;display:inline-block}
+.topbar .home-link:hover{background:rgba(255,255,255,.08)}
+@media (max-width:600px){
+  .topbar{padding:8px 10px}
+  .topbar .badge{display:none}
+}
+
+  .nav{position:sticky;top:0;z-index:10;background:#0B7A3A;border-bottom:1px solid #086331;color:#e9fff3}
+  .nav .inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+  .nav .brand{font-weight:800}
+  .btn-nav{appearance:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#eafff2;
+           padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:800;text-decoration:none}
+  .btn-nav:hover{background:rgba(255,255,255,.20)}
+  /* içerik navın altında kalsın */
+  #ikameSection{margin-top:10px}
+  @media (max-width:768px){ .nav .brand{display:none} }
+</style>
+<nav class="nav" role="navigation" aria-label="üst menü">
+  <div class="inner">
+    <div class="brand">SEKAR FİLO</div>
+    <div style="flex:1"></div>
+    <!-- DÜZELTİLDİ: Ana Sayfa bağlantısı -->
+    <a class="btn-nav" href="http://127.0.0.1:5000/">Ana Sayfa</a>
+  </div>
+</nav>
+
+<style id="ikameTheme">
+  /* ver14.html renk kodları uygulanmıştır */
+  .sekar-theme{
+    --primary: #006f3c;        /* başlık, buton, th arka plan */
+    --primary-hover: #004f2a;  /* buton hover */
+    --surface: #ffffff;        /* kart zemini */
+    --muted-surface: #f4f6f5;  /* hafif zemin */
+    --text: #000000;           /* metin */
+    --border: #cccccc;         /* kenarlıklar */
+    --accent: #0055aa;         /* ikincil eylem rengi */
+  }
+  .sekar-theme{background:var(--surface);color:var(--text);padding:16px;border:1px solid var(--border);border-radius:12px;}
+  .sekar-theme h2{background:var(--primary);color:#fff;margin:-16px -16px 12px -16px;padding:10px 12px;border-radius:10px 10px 0 0;}
+  .sekar-theme form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;margin-bottom:12px;}
+  .sekar-theme input,.sekar-theme select,.sekar-theme button{padding:8px 10px;border:1px solid var(--border);border-radius:8px;outline:none;font:inherit;}
+  .sekar-theme input:focus,.sekar-theme select:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);}  
+  .sekar-theme button{background:var(--primary);color:var(--surface);border:none;cursor:pointer;}
+  .sekar-theme button:hover{background:var(--primary-hover);}  
+  .sekar-theme table{width:100%;border-collapse:collapse;margin-top:12px;}
+  .sekar-theme th,.sekar-theme td{border:1px solid var(--border);padding:8px;text-align:left;}
+  .sekar-theme thead th{background:var(--primary); color:#ffffff;} 
+</style>
+<style id="ikameModalStyles">
+  /* Modal varsayılan kapalı, butonla açılır */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:9999}
+  .modal.active{display:flex}
+  .modal .modal-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;min-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .modal .modal-card h3{margin:0 0 10px 0;color:var(--primary)}
+  .sekar-theme .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .sekar-theme .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  .sekar-theme .btn-secondary{background:#6b7280;color:#fff;border:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+</style>
+<style id="previewStyles">
+  /* Form Önizleme modal içerikleri */
+  .sekar-theme #previewModal .modal-card{width:min(92vw,900px);}
+  .sekar-theme #previewBody{max-height:70vh;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:#fff}
+  .sekar-theme #previewBody iframe{width:100%;height:70vh;border:0}
+  .sekar-theme #previewBody img{max-width:100%;height:auto;display:block}
+</style>
+<style id="editStackStyles">
+  /* Düzenle modalında alanlar ALT ALTA görünsün */
+  .sekar-theme #editModal .row{grid-template-columns:1fr !important}
+  .sekar-theme #editModal .row label{display:flex;flex-direction:column}
+</style>
+
+<!-- İkame Araç -->
+<div id="ikameSection" class="container sekar-theme" style="display:block;">
+  <h2>İKAME ARAÇ</h2><form id="ikameForm">
+    Müşteri Plakası: <input type="text" name="musteriPlaka" required>
+    Firma: <input type="text" name="firma" required>
+    İkame Araç Plakası: <input type="text" name="ikamePlaka" required>
+    Km: <input type="number" name="km" required>
+    Teslim Tarihi: <input type="date" name="teslimTarih" required>
+    <button type="submit">Kaydet</button>
+  </form>
+  <table id="ikameTable">
+    <thead>
+      <tr>
+        <th>#</th><th>Müşteri Plakası</th><th>Firma</th><th>İkame Araç</th>
+        <th>Km</th><th>Teslim Tarihi</th><th>Dönüş Tarihi</th><th>Dönüş Km</th>
+        <th>Form</th><th>Kullanıcı</th><th>Durum</th><th>İşlem</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- İade Al Modal -->
+  <div id="iadeModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>İade Al</h3>
+      <div class="row">
+        <label>Dönüş Tarihi
+          <input type="date" id="donusTarihInput">
+        </label>
+        <label>Dönüş Km
+          <input type="number" id="donusKmInput" min="0">
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" id="iadeVazgec" class="btn-secondary" style="background:#6b7280">Vazgeç</button>
+        <button type="button" id="iadeKaydet">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Düzenle Modal -->
+  <div id="editModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>Kayıt Düzenle</h3>
+      <div class="row">
+        <label>Müşteri Plakası
+          <input type="text" id="edit_musteriPlaka">
+        </label>
+        <label>Firma
+          <input type="text" id="edit_firma">
+        </label>
+      </div>
+      <div class="row">
+        <label>İkame Araç Plakası
+          <input type="text" id="edit_ikamePlaka">
+        </label>
+        <label>Km
+          <input type="number" id="edit_km" min="0">
+        </label>
+      </div>
+      <div class="row">
+        <label>Teslim Tarihi
+          <input type="date" id="edit_teslimTarih">
+        </label>
+      </div>
+      <div class="row">
+        <label>Dönüş Tarihi
+          <input type="date" id="edit_donusTarih">
+        </label>
+        <label>Dönüş Km
+          <input type="number" id="edit_donusKm" min="0">
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" id="editVazgec" class="btn-secondary" style="background:#6b7280">Vazgeç</button>
+        <button type="button" id="editKaydet">Güncelle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- (Gizli) Form yükleme inputu -->
+  <input type="file" id="formFile" accept="application/pdf,image/*" style="display:none">
+
+  <!-- Form Önizleme Modal -->
+  <div id="previewModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>Form Önizleme</h3>
+      <div id="previewBody"></div>
+      <div class="actions">
+        <button type="button" id="previewKapat" class="btn-secondary" style="background:#6b7280">Kapat</button>
+        <a id="previewAc" href="#" target="_blank"><button type="button">Yeni Sekmede Aç</button></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- İkame - Firebase Kayıt & Listeleme -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey:"AIzaSyB-xEmeTVN8oiB4FZzV4UpJpAHkyDHYF4U",
+    authDomain:"sekar-filo.firebaseapp.com",
+    projectId:"sekar-filo",
+    storageBucket:"sekar-filo.appspot.com",
+    messagingSenderId:"61274893830",
+    appId:"1:61274893830:web:c9dfdf8baf0500178f9d87"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  let currentUserEmail = "";
+  try{ onAuthStateChanged(auth, user => { currentUserEmail = user ? (user.email||"") : ""; }); }catch(e){}
+
+  async function ensureAuth(){
+    try{
+      if(auth.currentUser) return auth.currentUser;
+      const cred = await signInAnonymously(auth);
+      return cred.user;
+    }catch(err){ return null; }
+  }
+
+  // Kayıt
+  document.getElementById("ikameForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    await addDoc(collection(db, "ikame"), {
+      musteriPlaka: f.get("musteriPlaka"),
+      firma: f.get("firma"),
+      ikamePlaka: f.get("ikamePlaka"),
+      km: f.get("km"),
+      teslimTarih: f.get("teslimTarih"),
+      kullanici: currentUserEmail,
+      timestamp: serverTimestamp(),
+      durum: "açık"
+    });
+    e.target.reset();
+  });
+
+  // Liste
+  onSnapshot(collection(db, "ikame"), (snap) => {
+    const tb = document.querySelector("#ikameTable tbody");
+    tb.innerHTML = "";
+    let i = 1;
+    snap.forEach((d) => {
+      const r = d.data();
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i++}</td>
+        <td>${r.musteriPlaka||""}</td>
+        <td>${r.firma||""}</td>
+        <td>${r.ikamePlaka||""}</td>
+        <td>${r.km||""}</td>
+        <td>${r.teslimTarih||""}</td>
+        <td>${r.donusTarih||"-"}</td>
+        <td>${r.donusKm||"-"}</td>
+        <td>${r.formUrl ? '<button type="button" class="btn-preview" data-url="'+r.formUrl+'">'+(((r.formUrl||'').toLowerCase().includes('.pdf'))?'📄 PDF':'🖼️ Görsel')+' Önizle</button> <a href="'+r.formUrl+'" target="_blank">Aç</a>' : '-'}</td>
+        <td>${r.kullanici||""}</td>
+        <td>${r.durum || (r.donusKm? 'iade alındı':'açık')}</td>
+        <td><button type="button" class="btn-iade" data-id="${d.id}">İade Al</button> <button type="button" class="btn-edit" data-id="${d.id}">Düzenle</button> <button type="button" class="btn-form" data-id="${d.id}">Form Ekle</button> <button type="button" class="btn-delete" data-id="${d.id}">Sil</button></td>`;
+      tb.appendChild(tr);
+    });
+  });
+
+  // İade Al
+  const modal = document.getElementById('iadeModal');
+  const donusTarihInput = document.getElementById('donusTarihInput');
+  const donusKmInput = document.getElementById('donusKmInput');
+  const iadeKaydetBtn = document.getElementById('iadeKaydet');
+  const iadeVazgecBtn = document.getElementById('iadeVazgec');
+  const tbody = document.querySelector('#ikameTable tbody');
+  let aktifKayitId = null;
+
+  function openModal(){ modal.classList.add('active'); modal.setAttribute('aria-hidden','false'); }
+  function closeModal(){ modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); aktifKayitId=null; }
+  function today(){ const d=new Date(); const m=String(d.getMonth()+1).padStart(2,'0'); const day=String(d.getDate()).padStart(2,'0'); return `${d.getFullYear()}-${m}-${day}`; }
+
+  tbody.addEventListener('click', (ev)=>{
+    const btn = ev.target.closest('.btn-iade');
+    if(!btn) return;
+    aktifKayitId = btn.dataset.id;
+    donusTarihInput.value = today();
+    donusKmInput.value = '';
+    openModal();
+  });
+
+  iadeVazgecBtn.addEventListener('click', closeModal);
+
+  iadeKaydetBtn.addEventListener('click', async ()=>{
+    if(!aktifKayitId) return;
+    const donusTarih = donusTarihInput.value;
+    const donusKm = donusKmInput.value;
+    await updateDoc(doc(db,'ikame',aktifKayitId), { donusTarih, donusKm, durum:'iade alındı' });
+    closeModal();
+  });
+
+  // Düzenle
+  const editModal = document.getElementById('editModal');
+  const edit_musteriPlaka = document.getElementById('edit_musteriPlaka');
+  const edit_firma = document.getElementById('edit_firma');
+  const edit_ikamePlaka = document.getElementById('edit_ikamePlaka');
+  const edit_km = document.getElementById('edit_km');
+  const edit_teslimTarih = document.getElementById('edit_teslimTarih');
+  const edit_donusTarih = document.getElementById('edit_donusTarih');
+  const edit_donusKm = document.getElementById('edit_donusKm');
+  const editKaydetBtn = document.getElementById('editKaydet');
+  const editVazgecBtn = document.getElementById('editVazgec');
+
+  function openEdit(){ editModal.classList.add('active'); editModal.setAttribute('aria-hidden','false'); }
+  function closeEdit(){ editModal.classList.remove('active'); editModal.setAttribute('aria-hidden','true'); aktifKayitId=null; }
+
+  tbody.addEventListener('click', async (ev)=>{
+    const btn = ev.target.closest('.btn-edit');
+    if(!btn) return;
+    aktifKayitId = btn.dataset.id;
+    const snap = await getDoc(doc(db,'ikame',aktifKayitId));
+    const r = snap.exists() ? snap.data() : {};
+    edit_musteriPlaka.value = r.musteriPlaka || '';
+    edit_firma.value = r.firma || '';
+    edit_ikamePlaka.value = r.ikamePlaka || '';
+    edit_km.value = r.km || '';
+    edit_teslimTarih.value = r.teslimTarih || '';
+    edit_donusTarih.value = r.donusTarih || '';
+    edit_donusKm.value = r.donusKm || '';
+    openEdit();
+  });
+
+  editVazgecBtn.addEventListener('click', closeEdit);
+
+  editKaydetBtn.addEventListener('click', async ()=>{
+    if(!aktifKayitId) return;
+    await updateDoc(doc(db,'ikame',aktifKayitId), {
+      musteriPlaka: edit_musteriPlaka.value,
+      firma: edit_firma.value,
+      ikamePlaka: edit_ikamePlaka.value,
+      km: edit_km.value,
+      teslimTarih: edit_teslimTarih.value,
+      donusTarih: edit_donusTarih.value,
+      donusKm: edit_donusKm.value,
+      durum: (edit_donusKm.value ? 'iade alındı' : 'açık')
+    });
+    closeEdit();
+  });
+
+  // Form Ekle
+  const formFile = document.getElementById('formFile');
+
+  tbody.addEventListener('click', (ev)=>{
+    const btn = ev.target.closest('.btn-form');
+    if(!btn) return;
+    aktifKayitId = btn.dataset.id;
+    formFile.value = '';
+    try{ formFile.click(); }catch(e){}
+  });
+
+  formFile.addEventListener('change', async ()=>{
+    if(!aktifKayitId) return;
+    const file = formFile.files && formFile.files[0];
+    if(!file) { aktifKayitId=null; return; }
+    try{
+      await ensureAuth();
+      const safeName = encodeURIComponent(file.name);
+      const path = `ikame_forms/${aktifKayitId}/${Date.now()}_${safeName}`;
+      const storageRef = ref(storage, path);
+      await uploadBytes(storageRef, file, { contentType: file.type||'application/octet-stream', cacheControl: 'public,max-age=31536000' });
+      const url = await getDownloadURL(storageRef);
+      await updateDoc(doc(db,'ikame',aktifKayitId), { formUrl: url, formName: file.name });
+      alert('Form yüklendi. Satırdaki "Form" hücresinden görüntüleyebilirsiniz.');
+    }catch(err){
+      alert('Form yüklenemedi: '+ (err && err.message ? err.message : err));
+    } finally{
+      aktifKayitId = null;
+    }
+  });
+
+  // Önizleme
+  const previewModal = document.getElementById('previewModal');
+  const previewBody = document.getElementById('previewBody');
+  const previewKapat = document.getElementById('previewKapat');
+  const previewAc = document.getElementById('previewAc');
+
+  function openPreview(){ previewModal.classList.add('active'); previewModal.setAttribute('aria-hidden','false'); }
+  function closePreview(){ previewModal.classList.remove('active'); previewModal.setAttribute('aria-hidden','true'); previewBody.innerHTML=''; }
+
+  tbody.addEventListener('click', (ev)=>{
+    const btn = ev.target.closest('.btn-preview');
+    if(!btn) return;
+    const url = btn.dataset.url;
+    previewAc.href = url;
+    if(url.toLowerCase().includes('.pdf')){
+      previewBody.innerHTML = `<iframe src="${url}#toolbar=1&zoom=page-width" title="PDF Önizleme"></iframe>`;
+    } else {
+      previewBody.innerHTML = `<img src="${url}" alt="Yüklenen Görsel Önizleme" />`;
+    }
+    openPreview();
+  });
+  previewKapat.addEventListener('click', closePreview);
+
+  // Sil
+  tbody.addEventListener('click', async (ev)=>{
+    const btn = ev.target.closest('.btn-delete');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    if(!confirm('Bu kaydı silmek istediğinize emin misiniz?')) return;
+    try{
+      await ensureAuth();
+      await deleteDoc(doc(db,'ikame', id));
+    }catch(err){
+      alert('Silme sırasında hata oluştu: ' + (err && err.message ? err.message : err));
+    }
+  });
+</script>
